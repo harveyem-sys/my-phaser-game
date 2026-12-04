@@ -19,6 +19,10 @@ export class MainGame extends Scene {
     console.log("MainGame constuctor");
   }
 
+  init() {
+    this.registry.set("score", 0);
+  }
+
   // provided by phaser, preloads assets like images
   preload() {
     this.load.image("sky", "assets/sky.png");
@@ -49,21 +53,102 @@ export class MainGame extends Scene {
       star.setBounceY(Math.FloatBetween(0.4, 0.8));
     }
 
+    this.saws = this.physics.add.group();
+    this.spawnSaw();
+
     this.movingPlatform = this.physics.add.image(400, 400, "ground");
 
     this.movingPlatform.setImmovable(true);
     this.movingPlatform.body.allowGravity = false;
     this.movingPlatform.setVelocityX(50);
 
-    this.saw = this.physics.add.sprite(400, 200, "blocks", "saw");
-    this.saw.setScale(0.25);
-    this.saw.setCollideWorldBounds(true);
-    this.saw.body.setAllowGravity(false);
-    this.saw.setVelocityX(Math.Between(-500, 500));
-    this.saw.setVelocityY(Math.Between(-500, 500));
-    this.saw.setBounce(1);
+    this.createPlayer();
 
-    this.player = this.physics.add.sprite(400, 400, "dude");
+    this.physics.add.collider(this.player, this.platforms);
+    this.physics.add.collider(this.player, this.movingPlatform);
+    this.physics.add.collider(this.stars, this.platforms);
+    this.physics.add.collider(this.stars, this.movingPlatform);
+    this.physics.add.collider(this.saws, this.platforms);
+    this.physics.add.collider(this.saws, this.movingPlatform);
+
+    this.physics.add.overlap(
+      this.player,
+      this.stars,
+      this.collectStar,
+      undefined,
+      this,
+    );
+
+    this.physics.add.overlap(
+      this.player,
+      this.saws,
+      this.playerHit,
+      undefined,
+      this,
+    );
+
+    this.scene.launch("GameUi");
+  }
+
+  update(_time: number, _delta: number): void {
+    if (this.isGameOver) {
+      this.scene.start("GameOver");
+    }
+
+    const { left, right, up } = this.cursors;
+
+    this.updatePlayer(left, right, up);
+
+    if (this.movingPlatform.x >= 500) {
+      this.movingPlatform.setVelocityX(-50);
+    } else if (this.movingPlatform.x <= 300) {
+      this.movingPlatform.setVelocityX(50);
+    }
+  }
+
+  private updatePlayer(left: any, right: any, up: any) {
+    if (left.isDown) {
+      this.player.setVelocityX(-160);
+      this.player.anims.play("left", true);
+    } else if (right.isDown) {
+      this.player.setVelocityX(160);
+      this.player.anims.play("right", true);
+    } else {
+      this.player.setVelocityX(0);
+      this.player.anims.play("turn");
+    }
+
+    if (up.isDown && this.player.body.touching.down) {
+      this.player.setVelocityY(-330);
+    }
+  }
+
+  collectStar(_player: any, star: any): void {
+    star.disableBody(true, true);
+    this.registry.inc("score", 1);
+  }
+
+  playerHit(_player: any, _enemy: any) {
+    //debugger;
+    console.log("Player Hit!");
+    this.isGameOver = true;
+  }
+
+  spawnSaw(): void {
+    const saw = this.saws.create(400, 200, "blocks", "saw");
+    saw
+      .setScale(0.25)
+      .setCollideWorldBounds(true)
+      .setVelocityX(Math.Between(-500, 500))
+      .setVelocityY(Math.Between(-500, 500))
+      .setBounce(1);
+
+    saw.body.setAllowGravity(false);
+  }
+
+  createPlayer() {
+
+     this.player = this.physics.add.sprite(400, 400, "dude");
     this.player.setBounce(0.2);
     this.player.setCollideWorldBounds(true);
 
@@ -99,67 +184,5 @@ export class MainGame extends Scene {
     });
 
     this.cursors = this.input.keyboard?.createCursorKeys();
-
-    this.physics.add.collider(this.player, this.platforms);
-    this.physics.add.collider(this.player, this.movingPlatform);
-    this.physics.add.collider(this.stars, this.platforms);
-    this.physics.add.collider(this.stars, this.movingPlatform);
-    this.physics.add.collider(this.saw, this.platforms);
-    this.physics.add.collider(this.saw, this.movingPlatform);
-
-    this.physics.add.overlap(
-      this.player,
-      this.stars,
-      this.collectStar,
-      undefined,
-      this,
-    );
-
-    this.physics.add.overlap(
-      this.player,
-      this.saw,
-      this.playerHit,
-      undefined,
-      this,
-    );
-  }
-
-  update(time: number, delta: number): void {
-    if (this.isGameOver) {
-      return;
-    }
-
-    const { left, right, up } = this.cursors;
-
-    if (left.isDown) {
-      this.player.setVelocityX(-160);
-      this.player.anims.play("left", true);
-    } else if (right.isDown) {
-      this.player.setVelocityX(160);
-      this.player.anims.play("right", true);
-    } else {
-      this.player.setVelocityX(0);
-      this.player.anims.play("turn");
-    }
-
-    if (up.isDown && this.player.body.touching.down) {
-      this.player.setVelocityY(-330);
-    }
-
-    if (this.movingPlatform.x >= 500) {
-      this.movingPlatform.setVelocityX(-50);
-    } else if (this.movingPlatform.x <= 300) {
-      this.movingPlatform.setVelocityX(50);
-    }
-  }
-
-  collectStar(player: any, star: any): void {
-    star.disableBody(true, true);
-  }
-
-  playerHit(player: any, enemy: any) {
-    //debugger;
-    console.log("Player Hit!");
-    this.isGameOver = true;
   }
 }
