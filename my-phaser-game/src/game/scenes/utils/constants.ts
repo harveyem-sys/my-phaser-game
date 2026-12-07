@@ -1,0 +1,9 @@
+import { PreLoader } from "../pre-loader";
+
+
+export const levels = {
+    preLoader: "PreLoad",
+    gameOver: "GameOver",
+    gameUi: "GameUi",
+    level01: "level-01",
+};

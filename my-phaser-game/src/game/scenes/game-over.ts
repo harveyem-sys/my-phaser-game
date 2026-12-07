@@ -1,8 +1,9 @@
 import { Scene } from "phaser";
+import { levels } from "./utils/constants";
 
 export class GameOver extends Scene {
     constructor(){
-        super("GameOver");
+        super(levels.gameOver);
     }
 
     create() {

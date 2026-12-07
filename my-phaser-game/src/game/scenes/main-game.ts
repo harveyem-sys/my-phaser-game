@@ -1,4 +1,5 @@
 import { Scene, Math } from "phaser";
+import { levels } from "./utils/constants";
 
 export class MainGame extends Scene {
   player: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
@@ -14,27 +15,11 @@ export class MainGame extends Scene {
   cursors: any;
 
   constructor() {
-    super("MainGame");
+    super(levels.level01);
 
     console.log("MainGame constuctor");
   }
 
-  init() {
-    this.registry.set("score", 0);
-  }
-
-  // provided by phaser, preloads assets like images
-  preload() {
-    this.load.image("sky", "assets/sky.png");
-    this.load.image("ground", "assets/platform.png");
-    this.load.image("star", "assets/star.png");
-    this.load.spritesheet("dude", "assets/dude.png", {
-      frameWidth: 32,
-      frameHeight: 48,
-    });
-
-    this.load.atlas("blocks", "assets/blocks.png", "assets/blocks.json");
-  }
 
   create() {
     this.add.image(400, 300, "sky");
@@ -87,12 +72,12 @@ export class MainGame extends Scene {
       this,
     );
 
-    this.scene.launch("GameUi");
+    this.scene.launch(levels.gameUi);
   }
 
   update(_time: number, _delta: number): void {
     if (this.isGameOver) {
-      this.scene.start("GameOver");
+      this.scene.start(levels.gameOver);
     }
 
     const { left, right, up } = this.cursors;
@@ -152,36 +137,6 @@ export class MainGame extends Scene {
     this.player.setBounce(0.2);
     this.player.setCollideWorldBounds(true);
 
-    this.anims.create({
-      key: "left",
-      frames: this.anims.generateFrameNumbers("dude", {
-        start: 0,
-        end: 3,
-      }),
-      repeat: -1,
-      frameRate: 10,
-    });
-
-    this.anims.create({
-      key: "turn",
-      frames: [
-        {
-          key: "dude",
-          frame: 4,
-        },
-      ],
-      frameRate: 20,
-    });
-
-    this.anims.create({
-      key: "right",
-      frames: this.anims.generateFrameNumbers("dude", {
-        start: 5,
-        end: 8,
-      }),
-      frameRate: 10,
-      repeat: -1,
-    });
 
     this.cursors = this.input.keyboard?.createCursorKeys();
   }

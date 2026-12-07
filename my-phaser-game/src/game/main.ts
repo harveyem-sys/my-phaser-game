@@ -2,6 +2,7 @@ import { MainGame } from "./scenes/main-game";
 import { GameOver } from "./scenes/game-over";
 import { AUTO, Game, Scale, Types } from "phaser";
 import { GameUi } from "./scenes/game-ui";
+import { PreLoader } from "./scenes/pre-loader";
 
 // Find out more information about the Game Config at:
 // https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
@@ -22,7 +23,7 @@ const config: Types.Core.GameConfig = {
       debug: true,
     },
   },
-  scene: [MainGame, GameOver, GameUi],
+  scene: [PreLoader, MainGame, GameOver, GameUi],
 };
 
 const StartGame = (parent: string) => {
