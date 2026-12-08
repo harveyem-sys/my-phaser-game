@@ -109,8 +109,13 @@ export class MainGame extends Scene {
   }
 
   collectStar(_player: any, star: any): void {
-    star.disableBody(true, true);
+    star.destroy();
     this.registry.inc("score", 1);
+
+    let stars =this.stars.getChildren();
+    if(stars.length == 0) {
+      this.scene.start(levels.level02)
+    }
   }
 
   playerHit(_player: any, _enemy: any) {
