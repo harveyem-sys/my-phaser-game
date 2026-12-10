@@ -24,7 +24,7 @@ const config: Types.Core.GameConfig = {
       debug: true,
     },
   },
-  scene: [PreLoader, MainGame, GameOver, GameUi, Level02],
+  scene: [PreLoader, MainGame, Level02, GameUi, GameOver, ],
 };
 
 const StartGame = (parent: string) => {

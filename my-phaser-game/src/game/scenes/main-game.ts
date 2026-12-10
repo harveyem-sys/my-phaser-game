@@ -1,25 +1,15 @@
-import { Scene, Math } from "phaser";
+import { Math } from "phaser";
 import { levels } from "./utils/constants";
+import { Player } from "../enities/player";
+import { BaseLevel } from "./base-level";
 
-export class MainGame extends Scene {
-  player: Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
-  platforms: any;
-  stars: any;
-  movingPlatform: any;
-  saws: any;
-  saw: any;
-
-  isGameOver: boolean = false;
-
-  //this is for input from keyboard
-  cursors: any;
-
+export class MainGame extends BaseLevel {
   constructor() {
     super(levels.level01);
+    this.nextLevel = levels.level02;
 
     console.log("MainGame constuctor");
   }
-
 
   create() {
     this.add.image(400, 300, "sky");
@@ -38,40 +28,18 @@ export class MainGame extends Scene {
       star.setBounceY(Math.FloatBetween(0.4, 0.8));
     }
 
-    this.saws = this.physics.add.group();
-    this.spawnSaw();
+    this.enemies = this.physics.add.group();
+    this.spawnSpike(400, 377);
 
     this.movingPlatform = this.physics.add.image(400, 400, "ground");
 
     this.movingPlatform.setImmovable(true);
     this.movingPlatform.body.allowGravity = false;
     this.movingPlatform.setVelocityX(50);
+    this.player = new Player(this, 400, 500);
 
-    this.createPlayer();
-
-    this.physics.add.collider(this.player, this.platforms);
-    this.physics.add.collider(this.player, this.movingPlatform);
-    this.physics.add.collider(this.stars, this.platforms);
-    this.physics.add.collider(this.stars, this.movingPlatform);
-    this.physics.add.collider(this.saws, this.platforms);
-    this.physics.add.collider(this.saws, this.movingPlatform);
-
-    this.physics.add.overlap(
-      this.player,
-      this.stars,
-      this.collectStar,
-      undefined,
-      this,
-    );
-
-    this.physics.add.overlap(
-      this.player,
-      this.saws,
-      this.playerHit,
-      undefined,
-      this,
-    );
-
+    this.steupColliders();
+   
     this.scene.launch(levels.gameUi);
   }
 
@@ -80,9 +48,9 @@ export class MainGame extends Scene {
       this.scene.start(levels.gameOver);
     }
 
-    const { left, right, up } = this.cursors;
+    // const { left, right, up } = this.cursors;
 
-    this.updatePlayer(left, right, up);
+    // this.updatePlayer(left, right, up);
 
     if (this.movingPlatform.x >= 500) {
       this.movingPlatform.setVelocityX(-50);
@@ -91,58 +59,57 @@ export class MainGame extends Scene {
     }
   }
 
-  private updatePlayer(left: any, right: any, up: any) {
-    if (left.isDown) {
-      this.player.setVelocityX(-160);
-      this.player.anims.play("left", true);
-    } else if (right.isDown) {
-      this.player.setVelocityX(160);
-      this.player.anims.play("right", true);
-    } else {
-      this.player.setVelocityX(0);
-      this.player.anims.play("turn");
-    }
+  // private updatePlayer(left: any, right: any, up: any) {
+  //   if (left.isDown) {
+  //     this.player.setVelocityX(-160);
+  //     this.player.anims.play("left", true);
+  //   } else if (right.isDown) {
+  //     this.player.setVelocityX(160);
+  //     this.player.anims.play("right", true);
+  //   } else {
+  //     this.player.setVelocityX(0);
+  //     this.player.anims.play("turn");
+  //   }
 
-    if (up.isDown && this.player.body.touching.down) {
-      this.player.setVelocityY(-330);
-    }
-  }
+  //   if (up.isDown && this.player.body.touching.down) {
+  //     this.player.setVelocityY(-330);
+  //   }
+  // }
 
-  collectStar(_player: any, star: any): void {
-    star.destroy();
-    this.registry.inc("score", 1);
+  // collectStar(_player: any, star: any): void {
+  //   star.destroy();
+  //   this.registry.inc("score", 1);
 
-    let stars =this.stars.getChildren();
-    if(stars.length == 0) {
-      this.scene.start(levels.level02)
-    }
-  }
+  //   let stars = this.stars.getChildren();
+  //   if (stars.length == 0) {
+  //     this.scene.start(this.nextLevel);
+  //   }
+  // }
 
-  playerHit(_player: any, _enemy: any) {
-    //debugger;
-    console.log("Player Hit!");
-    this.isGameOver = true;
-  }
+  // playerHit(_player: any, _enemy: any) {
+  //   //debugger;
+  //   console.log("Player Hit!");
+  //   this.isGameOver = true;
+  // }
 
-  spawnSaw(): void {
-    const saw = this.saws.create(400, 200, "blocks", "saw");
-    saw
-      .setScale(0.25)
-      .setCollideWorldBounds(true)
-      .setVelocityX(Math.Between(-500, 500))
-      .setVelocityY(Math.Between(-500, 500))
-      .setBounce(1);
+  // spawnSaw(): void {
+  //   const saw = this.enemies.create(400, 200, "blocks", "saw");
+  //   saw
+  //     .setScale(0.25)
+  //     .setCollideWorldBounds(true)
+  //     .setVelocityX(Math.Between(-500, 500))
+  //     .setVelocityY(Math.Between(-500, 500))
+  //     .setBounce(1);
 
-    saw.body.setAllowGravity(false);
-  }
+  //   saw.body.setAllowGravity(false);
+  // }
 
-  createPlayer() {
+  // createPlayer() {
 
-     this.player = this.physics.add.sprite(400, 400, "dude");
-    this.player.setBounce(0.2);
-    this.player.setCollideWorldBounds(true);
+  //    this.player = this.physics.add.sprite(400, 400, "dude");
+  //   this.player.setBounce(0.2);
+  //   this.player.setCollideWorldBounds(true);
 
-
-    this.cursors = this.input.keyboard?.createCursorKeys();
-  }
+  //   this.cursors = this.input.keyboard?.createCursorKeys();
+  // }
 }
