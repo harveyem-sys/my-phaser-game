@@ -30,8 +30,7 @@ export class MainGame extends BaseLevel {
 
     this.enemies = this.physics.add.group();
     this.spawnSpike(400, 377);
-    this.spawnYellowMonster();
-    this.spawnRedMonster();
+
 
     this.movingPlatforms = this.physics.add.group();
     this.creatMovingPlatform(400, 400);

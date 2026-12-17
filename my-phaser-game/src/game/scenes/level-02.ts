@@ -31,6 +31,7 @@ export class Level02 extends BaseLevel {
     this.enemies = this.physics.add.group();
     this.spawnSaw();
     this.spawnYellowMonster();
+    this.spawnRedMonster();
 
     this.movingPlatforms = this.physics.add.group();
     this.creatMovingPlatform(400, 400);

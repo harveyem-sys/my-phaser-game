@@ -37,8 +37,8 @@ export class Level03 extends BaseLevel {
 
     this.movingPlatforms = this.physics.add.group();
     this.creatMovingPlatform(400, 400);
-    this.creatMovingPlatform(400, 250);
-    this.creatMovingPlatform(500, 350);
+    this.creatMovingPlatform(600, 550);
+    this.creatMovingPlatform(500, 500);
 
     this.player = new Player(this, 400, 400);
 
